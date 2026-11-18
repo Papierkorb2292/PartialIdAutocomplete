@@ -16,14 +16,13 @@ import java.util.concurrent.CompletableFuture;
 public class CommandSuggestionsMixin {
 
     @Shadow @Final
-    EditBox input;
+    private EditBox input;
 
     @ModifyExpressionValue(
             method = "updateCommandInfo",
             at = @At(
                     value = "INVOKE",
-                    target = "Lcom/mojang/brigadier/CommandDispatcher;getCompletionSuggestions(Lcom/mojang/brigadier/ParseResults;I)Ljava/util/concurrent/CompletableFuture;",
-                    remap = false
+                    target = "Lnet/minecraft/commands/SuggestionBox$Result;computeSuggestions(I)Ljava/util/concurrent/CompletableFuture;"
             )
     )
     private CompletableFuture<Suggestions> partial_id_autocomplete$addPartialIdSuggestions(CompletableFuture<Suggestions> suggestionsFuture) {

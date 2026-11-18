@@ -6,7 +6,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.Options;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.network.chat.Component;
 import net.papierkorb2292.partial_id_autocomplete.client.mixin.OptionInstanceAccessor;
@@ -14,7 +13,6 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
 
 public class SimpleOptionStringCallbacks implements OptionInstance.ValueSet<String> {
 
@@ -23,15 +21,8 @@ public class SimpleOptionStringCallbacks implements OptionInstance.ValueSet<Stri
     private SimpleOptionStringCallbacks() {}
 
     @Override
-    public Function<OptionInstance<String>, AbstractWidget> createButton(
-            final OptionInstance.@NonNull TooltipSupplier<String> tooltipFactory,
-             @NonNull Options options,
-             final int x,
-             final int y,
-             final int width,
-             final OptionInstance.@NonNull ValueUpdateListener<? super String> changeCallback
-    ) {
-        return option -> {
+    public OptionInstance.@NonNull ButtonFactory<String> buttonFactory() {
+        return (option, tooltipFactory, options, x, y, width, changeCallback) -> {
             final var textInput = new EditBox(
                     Minecraft.getInstance().font,
                     width / 2,
@@ -63,18 +54,18 @@ public class SimpleOptionStringCallbacks implements OptionInstance.ValueSet<Stri
                 }
 
                 @Override
-                public List<? extends GuiEventListener> children() {
+                public @NonNull List<? extends GuiEventListener> children() {
                     return List.of(label, textInput);
                 }
 
                 @Override
-                protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-                    label.extractRenderState(context, mouseX, mouseY, delta);
-                    textInput.extractRenderState(context, mouseX, mouseY, delta);
+                protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor context) {
+                    label.extractRenderState(context);
+                    textInput.extractRenderState(context);
                 }
 
                 @Override
-                protected void updateWidgetNarration(NarrationElementOutput builder) { }
+                protected void updateWidgetNarration(@NonNull NarrationElementOutput builder) { }
 
                 @Override
                 public void setX(int x) {
@@ -114,12 +105,12 @@ public class SimpleOptionStringCallbacks implements OptionInstance.ValueSet<Stri
     }
 
     @Override
-    public Optional<String> validateValue(String value) {
+    public @NonNull Optional<String> validateValue(@NonNull String value) {
         return Optional.of(value);
     }
 
     @Override
-    public Codec<String> codec() {
+    public @NonNull Codec<String> codec() {
         return Codec.STRING;
     }
 }
